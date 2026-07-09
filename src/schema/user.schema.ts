@@ -1,20 +1,17 @@
-interface createUserSchema  {
-  id: string,
-  email: string,
-  password: string,
-};
-interface getUserSchema  {
-  id: string,
-  email: string,
-  googleId          :String
-  gmailAccessToken  :String?
-  gmailRefreshToken :String?
-  gmailTokenExpiry  :DateTime
-
-  // LinkedIn OAuth
-  linkedinId           :String   
-  linkedinAccessToken  :String?
-  linkedinRefreshToken :String?
-  linkedinTokenExpiry  :DateTime?
-
-};
+interface createUserSchema {
+  id: string;
+  email: string;
+  name: string;
+  username: string;
+  password: string;
+}
+interface getUserSchema {
+  id: string;
+  email: string;
+  name: string;
+  username: string;
+}
+interface getPasswordSchema {
+  id: string;
+  password: string;
+}
