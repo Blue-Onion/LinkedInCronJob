@@ -2,30 +2,12 @@ import { randomUUID } from "node:crypto";
 import { db } from "../lib/db";
 import { responseJson } from "../model/res";
 import bcrypt from "bcryptjs";
+import { CreateUserInput } from "../schema/user";
 const round = 12;
 const hashPassword = (pass: string) => bcrypt.hash(pass, round);
-export async function createuser(
-  userData: createUserSchema,
+export async function createUser(
+  userData: CreateUserInput,
 ): Promise<responseJson<{ id: string }>> {
-  if (!userData.name) {
-    const err = new Error("Name is required");
-    (err as Error & { statusCode: number }).statusCode = 400;
-    throw err;
-  }
-
-  if (!userData.email) {
-    const err = new Error("Email is required");
-    (err as Error & { statusCode: number }).statusCode = 400;
-    throw err;
-  }
-
-  if (!userData.password) {
-    const err = new Error("Password is required");
-    (err as Error & { statusCode: number }).statusCode = 400;
-    throw err;
-  }
-  const password = await hashPassword(userData.password);
-  const id = randomUUID();
   const existingUser = await db.user.findUnique({
     where: {
       email: userData.email,
@@ -34,28 +16,29 @@ export async function createuser(
 
   if (existingUser) {
     const err = new Error("Email already exists");
-
     (err as Error & { statusCode: number }).statusCode = 409;
-
     throw err;
   }
+
+  const password = await hashPassword(userData.password);
+
   const user = await db.user.create({
     data: {
-      id: id,
+      id: randomUUID(),
       name: userData.name,
       email: userData.email,
-      password: password,
+      password,
     },
     select: {
       id: true,
     },
   });
-  const res: responseJson<typeof user> = {
+
+  return {
     status: 201,
     success: true,
     data: user,
   };
-  return res;
 }
 // function getUserByID() {}
 // function getUserByMail() {}
